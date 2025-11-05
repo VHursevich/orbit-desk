@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Desk</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="physics.js"></script>
+  <script defer src="desk.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><span>◉</span> Orbit Desk</h1>
+      <small>TWO-BODY SIMULATOR</small>
+    </header>
+    <div class="workspace">
+      <section aria-label="Orbital plot">
+        <canvas aria-label="Simulated trajectory with a reference circle"></canvas>
+        <div class="legend"><span>Trajectory</span><span>Unit circle</span></div>
+        <div class="clock">T + <output id="time">0.00</output></div>
+      </section>
+      <aside>
+        <label for="speed">Launch speed</label>
+        <output for="speed" id="value"></output>
+        <input id="speed" type="range" min="0.35" max="1.60" step="0.01" value="1.18">
+        <div class="presets">
+          <button data-speed="0.45">Impact</button>
+          <button data-speed="1">Circle</button>
+          <button data-speed="1.18">Ellipse</button>
+          <button data-speed="1.5">Escape</button>
+        </div>
+        <dl>
+          <div><dt>Trajectory</dt><dd id="state"></dd></div>
+          <div><dt>Radius</dt><dd id="radius"></dd></div>
+          <div><dt>Energy</dt><dd id="energy"></dd></div>
+        </dl>
+        <div class="actions">
+          <button id="toggle">Launch</button>
+          <button id="reset">Reset</button>
+        </div>
+      </aside>
+    </div>
+    <footer>Speed is relative to a circular orbit at the launch point. Try 1.41×, then 1.42× to cross the escape threshold.</footer>
+  </main>
+</body>
+</html>
