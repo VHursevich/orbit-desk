@@ -4,7 +4,7 @@ A browser experiment in orbital mechanics. How much faster than a circular orbit
 
 ![Orbit Desk showing an ellipse at 1.18 times circular speed](preview.png)
 
-Open [index.html](index.html) locally in a modern browser. There are no packages, network requests or build steps.
+[Launch the live demo](https://vhursevich.github.io/orbit-desk/) or download the repository and open `index.html` locally in a modern browser. There are no packages, network requests or build steps.
 
 ## Three experiments
 
