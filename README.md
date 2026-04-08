@@ -1,10 +1,10 @@
 # Orbit Desk
 
-A browser experiment in orbital mechanics. How much faster than a circular orbit do you need to go to escape?
+[Run the simulator](https://vhursevich.github.io/orbit-desk/)
 
-![Orbit Desk showing an ellipse at 1.18 times circular speed](preview.png)
+Launch at 1.41 times circular speed. The particle leaves the frame, yet its energy is negative. At 1.42 it also leaves the frame. This time it will never come back. The plot cuts off at five initial radii, so the sign of the energy tells you something the picture alone cannot.
 
-[Launch the live demo](https://vhursevich.github.io/orbit-desk/) or download the repository and open `index.html` locally in a modern browser. There are no packages, network requests or build steps.
+To work offline, download the source and open `index.html`. The simulation runs entirely in the browser.
 
 ## Three experiments
 
