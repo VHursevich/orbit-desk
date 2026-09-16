@@ -1,23 +1,41 @@
 # Orbit Desk
 
-[Run the simulator](https://vhursevich.github.io/orbit-desk/)
+[Open the flight planner](https://vhursevich.github.io/orbit-desk/) or save this repository and open `index.html`. The simulation runs locally, including CSV export.
 
-Launch at 1.41 times circular speed. The particle leaves the frame, yet its energy is negative. At 1.42 it also leaves the frame. This time it will never come back. The plot cuts off at five initial radii, so the sign of the energy tells you something the picture alone cannot.
+## Flight notes
 
-To work offline, download the source and open `index.html`. The simulation runs entirely in the browser.
+Start with **Transfer**. The first burn at 01 raises the far side of the orbit. At 02, the craft is high enough to meet the target but still too slow to stay there. Press **Jump to burn 2** to inspect the velocity after circularization.
 
-## Three experiments
+At the default target radius of 2.4, compare three runs.
 
-- **Compare 1.41× with 1.42×.** The energy changes sign at √2. Even a bound trajectory can cross the edge of the display before turning around.
-- **Launch at 1.00×.** The projected trajectory follows the dashed reference circle. Watch the radius stay close to 1.
-- **Select Impact.** The initial speed is too low to clear the central body. The simulation stops at its surface.
+| Second burn | What to look for |
+| --- | --- |
+| 100% | The green path sits on the dashed target circle. The radius stays near 2.4. |
+| 0% | The craft retraces the transfer ellipse and returns to a radius of 1. |
+| 100%, 20% early | The craft still has radial velocity when you fire. The green path crosses the target. |
 
-The slider changes the initial condition and resets the clock. The plot rescales to the predicted trajectory. The pale trail shows the most recent simulated positions.
+The arrow shows velocity direction. The three live numbers below the plot show radius, specific orbital energy and speed. Drag the time slider to inspect any point. The table beside the plot describes the orbit **after** the last planned burn, even when playback is at launch.
 
-## Numerical model
+Switch to **Free flight** and compare 1.41× with 1.42×. Both paths disappear at the plotting boundary. Only the first has negative energy and will return.
 
-The initial distance and gravitational parameter are both one. A test particle starts at (1, 0) with tangential velocity (0, v). [physics.js](physics.js) advances its state with a leapfrog integrator at a fixed step of 1/240 time units. Rendering uses a separate animation clock.
+## Reproducing a transfer
 
-The forecast ends after one orbit, 80 time units, impact at radius 0.16, or departure at radius 5, whichever happens first. The model omits drag and gravitational interactions with other bodies.
+The central body's gravitational parameter, the launch radius and the initial circular speed are all one. For a target radius *R*, the transfer ellipse has semimajor axis *a* = (1 + *R*) / 2. The ideal tangential speeds follow from conservation of energy.
 
-Run `node --test physics.test.js` with Node.js 20+ to check orbital closure, energy error, angular momentum and stopping conditions.
+```
+departure speed     = sqrt(2 − 1/a)
+nominal flight time = π a^(3/2)
+second impulse      = 1/sqrt(R) − sqrt(2/R − 1/a)
+```
+
+The first impulse is the difference between departure speed and one. The second burn slider scales the nominal impulse. Timing changes when it fires by a percentage of the nominal flight time. The impulse is transverse to the current radius. The estimator never snaps the craft onto a target orbit.
+
+[physics.js](physics.js) advances a test particle with a kick–drift–kick leapfrog step of 1/240, shortening a step to reach the burn exactly. The flight ends after one final period, impact at radius 0.16, crossing radius 5, or 80 time units. Surface and outer crossings stop at the first sample beyond the boundary. The model omits drag, finite burn duration and third bodies.
+
+**Export CSV** writes every integration step. The two impulse rows share a timestamp and position. Their velocities differ. To check the result, compute the angular momentum `x vy − y vx` on either coast. It should stay constant to roundoff on that leg.
+
+```sh
+node --test physics.test.js
+```
+
+The suite covers orbit closure, conservation, impact, escape, timing errors, the impulse discontinuity and transfers across the slider range. Use Node.js 20 or newer.

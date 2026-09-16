@@ -1,47 +1,148 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Orbit Desk</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="physics.js"></script>
-  <script defer src="desk.js"></script>
-</head>
-<body>
-  <main>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orbit Desk · Two-body flight planner</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="physics.js"></script>
+    <script defer src="plot.js"></script>
+    <script defer src="desk.js"></script>
+  </head>
+  <body>
     <header>
-      <h1><span>◉</span> Orbit Desk</h1>
-      <small>TWO-BODY SIMULATOR</small>
+      <h1>Orbit Desk</h1>
+      <span class="units">Two-body dynamics<br />μ = 1 · r₀ = 1</span>
+      <a href="https://github.com/VHursevich/orbit-desk#flight-notes"
+        >Flight notes ↗</a
+      >
+      <button id="save">Export CSV ↓</button>
     </header>
-    <div class="workspace">
-      <section aria-label="Orbital plot">
-        <canvas aria-label="Simulated trajectory with a reference circle"></canvas>
-        <div class="legend"><span>Trajectory</span><span>Unit circle</span></div>
-        <div class="clock">T + <output id="time">0.00</output></div>
+    <main>
+      <section class="controls" aria-label="Flight plan">
+        <nav aria-label="Experiment">
+          <button id="transfer" aria-pressed="true">Transfer</button>
+          <button id="free" aria-pressed="false">Free flight</button>
+        </nav>
+        <div id="plan">
+          <p>
+            Raise a circular orbit with two burns. Try cutting the second burn
+            in half.
+          </p>
+          <label for="target"
+            >Target radius <output id="rt" for="target"></output
+          ></label>
+          <input
+            type="range"
+            id="target"
+            min="1.1"
+            max="3.8"
+            step="0.05"
+            value="2.4"
+          />
+          <label for="fraction"
+            >Second burn <output id="dv" for="fraction"></output
+          ></label>
+          <input
+            type="range"
+            id="fraction"
+            min="0"
+            max="300"
+            step="1"
+            value="100"
+          />
+          <label for="timing"
+            >Burn time <output id="delay" for="timing"></output
+          ></label>
+          <input
+            type="range"
+            id="timing"
+            min="70"
+            max="130"
+            step="1"
+            value="100"
+          />
+          <div class="choices">
+            <button id="ideal">Ideal burns</button>
+            <button id="skip">Skip burn 2</button>
+          </div>
+        </div>
+        <div id="single" hidden>
+          <p>
+            Launch tangentially. Compare the energy at 1.41× and 1.42× circular
+            speed.
+          </p>
+          <label for="speed"
+            >Launch speed <output id="v" for="speed"></output
+          ></label>
+          <input
+            type="range"
+            id="speed"
+            min="0.1"
+            max="2"
+            step="0.01"
+            value="1.18"
+          />
+          <div class="choices">
+            <button data-speed="0.40">Impact</button>
+            <button data-speed="1">Circle</button>
+            <button data-speed="1.41">1.41×</button>
+            <button data-speed="1.42">1.42×</button>
+          </div>
+        </div>
+        <div class="result">
+          <h2 id="result">Final orbit</h2>
+          <p id="description" aria-live="polite"></p>
+          <dl>
+            <dt>Periapsis</dt>
+            <dd id="peri"></dd>
+            <dt>Apoapsis</dt>
+            <dd id="apo"></dd>
+            <dt>Eccentricity</dt>
+            <dd id="ecc"></dd>
+            <dt>Total |Δv|</dt>
+            <dd id="cost"></dd>
+          </dl>
+        </div>
       </section>
-      <aside>
-        <label for="speed">Launch speed</label>
-        <output for="speed" id="value"></output>
-        <input id="speed" type="range" min="0.35" max="1.60" step="0.01" value="1.18">
-        <div class="presets">
-          <button data-speed="0.45">Impact</button>
-          <button data-speed="1">Circle</button>
-          <button data-speed="1.18">Ellipse</button>
-          <button data-speed="1.5">Escape</button>
+      <section class="instrument" aria-label="Trajectory and playback">
+        <div class="paper">
+          <div class="legend">
+            <span id="first">Transfer</span>
+            <span id="second">After burn 2</span>
+            <span id="reference">Target</span>
+          </div>
+          <svg
+            id="chart"
+            role="img"
+            aria-label="Position in the orbital plane"
+          ></svg>
+          <div class="live">
+            <span>r <b id="radius"></b></span><span>ε <b id="energy"></b></span
+            ><span>v <b id="velocity"></b></span>
+          </div>
         </div>
-        <dl>
-          <div><dt>Trajectory</dt><dd id="state"></dd></div>
-          <div><dt>Radius</dt><dd id="radius"></dd></div>
-          <div><dt>Energy</dt><dd id="energy"></dd></div>
-        </dl>
-        <div class="actions">
-          <button id="toggle">Launch</button>
-          <button id="reset">Reset</button>
+        <div class="transport">
+          <button id="play">Play</button>
+          <button id="reset" aria-label="Back to launch">↺</button>
+          <output id="time" for="scrub"></output>
+          <input
+            type="range"
+            id="scrub"
+            min="0"
+            step="any"
+            value="0"
+            aria-label="Flight time"
+          />
+          <select id="rate" aria-label="Playback speed">
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="4" selected>4×</option>
+            <option value="8">8×</option>
+          </select>
         </div>
-      </aside>
-    </div>
-    <footer>Speed is relative to a circular orbit at the launch point. Try 1.41×, then 1.42× to cross the escape threshold.</footer>
-  </main>
-</body>
+        <button id="jump"></button>
+      </section>
+    </main>
+  </body>
 </html>
